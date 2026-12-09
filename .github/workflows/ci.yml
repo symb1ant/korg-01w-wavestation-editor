@@ -15,10 +15,18 @@ concurrency:
 
 jobs:
   test:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+
+      # The tests use Swift Testing's Test.cancel (Swift 6.3, Xcode 26.4 or later): pick the newest
+      # released Xcode on the runner.
+      - name: Select newest Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)"
+          echo "Using $xcode"
+          sudo xcode-select -s "$xcode"
 
       - name: Show toolchain
         run: |
