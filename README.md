@@ -2,12 +2,14 @@
 
 A macOS app for setting up two Korg synths over MIDI as 16-part sound modules driven by a DAW or any other MIDI sequencer. The DAW plays the notes; the app only sets the synths up.
 
+**Download and screenshots:** [symbiant.studio/korg-01w-wavestation-editor](https://symbiant.studio/korg-01w-wavestation-editor/)
+
 - **Korg 01/W FD:** the song's 16 tracks (program, channel, level, pan, status) and its two effects. The synth's own sequencer stays empty. It also keeps a library of the synth's sounds (back up and restore everything it stores) and edits programs and combinations live.
 - **Korg Wavestation SR:** the 16 parts of a Multiset in Multi mode (sound, level, pan, which parts are on), with part names, saved setups and a Send Setup that writes the Multiset.
 
 A switcher at the top left flips the window between them. Each keeps its own MIDI interface and global channel.
 
-**Download:** [the latest release](https://github.com/symb1ant/korg-01w-wavestation-editor/releases/latest/download/Korg-01W-Wavestation-Editor-macOS.zip) (signed and notarised; macOS 14 or newer).
+**Download:** [the latest release](https://github.com/symb1ant/korg-01w-wavestation-editor/releases/latest/download/Korg-01W-Wavestation-Editor-macOS.zip) (signed and notarised; macOS 14 or newer). It's also on [symbiant.studio](https://symbiant.studio/korg-01w-wavestation-editor/).
 
 ## Licence and naming
 
