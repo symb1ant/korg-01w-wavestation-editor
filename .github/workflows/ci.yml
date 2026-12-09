@@ -18,7 +18,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # The tests use Swift Testing's Test.cancel (Swift 6.3, Xcode 26.4 or later): pick the newest
       # released Xcode on the runner.
