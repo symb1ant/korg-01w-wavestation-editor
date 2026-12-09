@@ -5,9 +5,17 @@
 #   Tools/build-release.sh                 ad-hoc signed: runs on this Mac only
 #   Tools/build-release.sh --sign          signed with your Developer ID certificate
 #   Tools/build-release.sh --notarise      signed, notarised by Apple and stapled: runs on any Mac
-#   Add --zip to any of them to also make build/dist/01W FD and Wavestation SR Editor <version>.zip, with a short
-#   "how to open it" note, ready to copy to another Mac. (--notarise always makes the zip.)
+#   Tools/build-release.sh --publish       --notarise, then tags v<MARKETING_VERSION>, pushes the tag and
+#                                          creates the GitHub release with the zip (needs gh, signed in)
+#   Add --zip to any of them to also make build/dist/Korg-01W-Wavestation-Editor-macOS.zip, with a short
+#   "how to open it" note, ready to copy to another Mac. (--notarise always makes the zip.) The asset name
+#   carries no version, so https://github.com/symb1ant/korg-01w-wavestation-editor/releases/latest/download/
+#   Korg-01W-Wavestation-Editor-macOS.zip always fetches the newest release.
 #   Add --install to any of them to copy the app to ~/Applications afterwards.
+#
+# --publish takes the release notes from RELEASE_NOTES.md at the top of the repository if it exists
+# (delete or rewrite it for each release), or else writes a short default. It refuses to run unless the
+# working tree is clean, main is pushed, and the tag does not exist yet.
 #
 # Signing finds the first "Developer ID Application" certificate in your keychain; set
 # SIGN_IDENTITY to pick another. Notarising uses a keychain profile created once with
@@ -19,19 +27,22 @@
 set -euo pipefail
 cd "${0:A:h}/.."
 
-install=false sign=false notarise=false zip=false
+install=false sign=false notarise=false zip=false publish=false
 for arg in "$@"; do
     case "$arg" in
         --install) install=true ;;
         --zip) zip=true ;;
         --sign) sign=true ;;
         --notarise) sign=true; notarise=true; zip=true ;;
+        --publish) sign=true; notarise=true; zip=true; publish=true ;;
         *) echo "Unknown option: $arg" >&2; exit 2 ;;
     esac
 done
 
 name="01W FD and Wavestation SR Editor"      # the file name (no slash or ampersand)
 shown="01/W FD & Wavestation SR Editor"      # the name as people read it
+asset="Korg-01W-Wavestation-Editor-macOS.zip"   # version-independent release asset name
+repo="symb1ant/korg-01w-wavestation-editor"
 profile="${NOTARY_PROFILE:-korg01w}"
 derived="build/release"
 build_args=()
@@ -55,6 +66,23 @@ if $sign; then
 fi
 
 built="$derived/Build/Products/Release/$name.app"
+
+if $publish; then
+    # Check everything a release needs before spending time on a build and notarisation.
+    tag="v$(sed -n 's/^ *MARKETING_VERSION: *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' project.yml | head -1)"
+    [[ "$tag" != "v" ]] || { echo "Could not read MARKETING_VERSION from project.yml." >&2; exit 1; }
+    command -v gh >/dev/null || { echo "--publish needs the GitHub CLI (brew install gh)." >&2; exit 1; }
+    gh auth status >/dev/null 2>&1 || { echo "Sign in to GitHub first: gh auth login" >&2; exit 1; }
+    [[ "$(git branch --show-current)" == main ]] || { echo "Publish from main." >&2; exit 1; }
+    [[ -z "$(git status --porcelain)" ]] || { echo "The working tree has uncommitted changes. Commit or stash them first." >&2; exit 1; }
+    git fetch -q origin main
+    [[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/main)" ]] || { echo "main is not the same as origin/main. Push (or pull) first." >&2; exit 1; }
+    if git rev-parse -q --verify "refs/tags/$tag" >/dev/null || git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1; then
+        echo "Tag $tag already exists. Raise MARKETING_VERSION in project.yml first." >&2
+        exit 1
+    fi
+    echo "Will publish $tag to $repo."
+fi
 
 xcodegen generate >/dev/null
 echo "Building Release…"
@@ -136,10 +164,34 @@ NOTE
     cp "Tools/release/Third-party notices.txt" "build/dist/stage/$stem/"
     mkdir -p "build/dist/stage/$stem/Font licences"
     cp App/Fonts/OFL-*.txt "build/dist/stage/$stem/Font licences/"
-    zipfile="build/dist/$stem.zip"
+    zipfile="build/dist/$asset"
     ditto -c -k --keepParent "build/dist/stage/$stem" "$zipfile"
     rm -rf build/dist/stage
     echo "Zip: $PWD/$zipfile ($(du -h "$zipfile" | cut -f1))"
+fi
+
+if $publish; then
+    notes="build/dist/release-notes.md"
+    if [[ -f RELEASE_NOTES.md ]]; then
+        cp RELEASE_NOTES.md "$notes"
+    else
+        cat > "$notes" <<NOTES
+$shown $version for macOS.
+
+**Download:** \`$asset\` below.
+
+- Needs macOS 14 or newer and a MIDI interface for each synth.
+- Signed and notarised: unzip, drag the app into Applications and open it. "How to open.txt" in the zip has the details.
+- Back up your synths' memory before first use. The app saves a copy of what it replaces, but keep a dump of your own too.
+
+Free software under the GNU GPL v3 or later (see LICENSE). Provided as is, with no warranty and no support. Not affiliated with or endorsed by Korg Inc.; Korg, 01/W and Wavestation are trademarks of Korg Inc.
+NOTES
+    fi
+    git tag -a "$tag" -m "$shown $version"
+    git push origin "refs/tags/$tag"
+    gh release create "$tag" "$zipfile" --repo "$repo" --title "$version" --notes-file "$notes" --verify-tag
+    echo "Published: https://github.com/$repo/releases/tag/$tag"
+    echo "Latest download: https://github.com/$repo/releases/latest/download/$asset"
 fi
 
 if $install; then

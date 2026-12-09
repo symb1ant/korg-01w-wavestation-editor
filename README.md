@@ -7,6 +7,8 @@ A macOS app for setting up two Korg synths over MIDI as 16-part sound modules dr
 
 A switcher at the top left flips the window between them. Each keeps its own MIDI interface and global channel.
 
+**Download:** [the latest release](https://github.com/symb1ant/korg-01w-wavestation-editor/releases/latest/download/Korg-01W-Wavestation-Editor-macOS.zip) (signed and notarised; macOS 14 or newer).
+
 ## Licence and naming
 
 - Licensed under the GNU General Public License, version 3 or (at your option) any later version (GPL-3.0-or-later). See [LICENSE](LICENSE). Source: https://github.com/symb1ant/korg-01w-wavestation-editor.
@@ -102,7 +104,7 @@ open ~/Applications/"01W FD and Wavestation SR Editor.app"
 
 This builds an optimised copy, checks its signature, and copies it to `~/Applications` so it runs without Xcode (you can drag it to `/Applications` too). Without `--install` it only builds, into `build/release/Build/Products/Release/`. Quit the app before installing a new build over it. `Tools/make-icon.swift` redraws the icon.
 
-`Tools/build-release.sh --zip` also makes `build/dist/01W FD and Wavestation SR Editor <version>.zip`: the app plus a short "How to open.txt", the licence (`LICENSE.txt`), the third-party notices and the font licences, all from `Tools/release/` and `App/Fonts/`, ready to copy to another Mac (a USB drive or a shared folder avoids the macOS download warning; the note explains what to do if it appears).
+`Tools/build-release.sh --zip` also makes `build/dist/Korg-01W-Wavestation-Editor-macOS.zip`: the app plus a short "How to open.txt", the licence (`LICENSE.txt`), the third-party notices and the font licences, all from `Tools/release/` and `App/Fonts/`, ready to copy to another Mac (a USB drive or a shared folder avoids the macOS download warning; the note explains what to do if it appears).
 
 The bundle identifiers are `com.symbiantmusic.Korg01WEditor` (and `.tests`), set in `project.yml`. If you build a signed release of your own, change `bundleIdPrefix` and the two `PRODUCT_BUNDLE_IDENTIFIER` values to your own reverse-DNS name.
 
@@ -110,7 +112,8 @@ That default build is signed ad hoc, which is fine on the Mac that built it. To 
 
 1. Create a "Developer ID Application" certificate (Xcode, Settings, Accounts, Manage Certificates). `security find-identity -v -p codesigning` should list it.
 2. Make an app-specific password at appleid.apple.com, then store it once in your keychain: `xcrun notarytool store-credentials korg01w --apple-id <your Apple ID> --team-id <your team ID>`.
-3. `Tools/build-release.sh --notarise --install` signs with the hardened runtime, submits the app to Apple, waits for the result, staples it, checks Gatekeeper, and leaves a shareable zip in `build/notarise/`. `--sign` does only the signing.
+3. `Tools/build-release.sh --notarise --install` signs with the hardened runtime, submits the app to Apple, waits for the result, staples it, checks Gatekeeper, and leaves a shareable zip in `build/dist/`. `--sign` does only the signing.
+4. `Tools/build-release.sh --publish` does all of step 3, then tags `v<MARKETING_VERSION>`, pushes the tag and creates the GitHub release with the zip (it needs `gh`, signed in, a clean and pushed `main`, and a version not yet tagged). The release notes come from `RELEASE_NOTES.md` if it exists, or a short default. The zip's name has no version in it, so the download link above always gets the newest release.
 
 The script finds your certificate itself (set `SIGN_IDENTITY` to choose another) and uses a keychain profile named `korg01w` by default (set `NOTARY_PROFILE` to use your own). No account details are stored in this repository.
 
