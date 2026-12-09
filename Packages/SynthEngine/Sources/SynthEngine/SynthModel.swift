@@ -322,6 +322,9 @@ public final class SynthModel {
             try? await Task.sleep(for: .milliseconds(300))
             guard !Task.isCancelled else { return }
             refreshPorts()
+            // A connect already under way opens the chosen ports itself; starting another here would
+            // make it give up before it reads the song (seen on a busy machine).
+            if status == .connecting { return }
             connectGeneration += 1
             let generation = connectGeneration
             if let result = await engine.reconnectIfNeeded(output: selectedOutput, input: selectedInput),
@@ -421,12 +424,16 @@ public final class SynthModel {
         // Watch the bytes arrive, so a long read shows it is alive (and a stalled one shows it is not).
         let watcher = Task {
             while !Task.isCancelled {
-                programReadProgress = await engine.receiveProgress()
+                let received = await engine.receiveProgress()
+                // The read may have ended while this was waiting: don't write a stale count over the reset.
+                if Task.isCancelled { break }
+                programReadProgress = received
                 try? await Task.sleep(for: .milliseconds(250))
             }
         }
         let outcome = await engine.readProgramData()
         watcher.cancel()
+        await watcher.value // let it finish, so it can't set the progress after the reset below
         programReadProgress = 0
         switch outcome {
         case let .updated(dump):

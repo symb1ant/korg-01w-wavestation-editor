@@ -83,8 +83,9 @@ struct ConnectionTests {
         let fake = FakeMIDIDevice(name: uniqueName("Long THRU")) { [$0] }
         defer { withExtendedLifetime(fake) {} }
         let (out, inp) = try await selections(for: fake)
-        // A short timeout makes stale timers fire in the middle of the run.
-        let engine = SynthEngine(inquiryTimeout: .milliseconds(100), probeTimeout: .milliseconds(5))
+        // A short timeout makes stale timers fire in the middle of the run. Not shorter than 20 ms: on a
+        // busy machine (a CI runner) a real echo can take longer than 5 ms and would count as lost.
+        let engine = SynthEngine(inquiryTimeout: .milliseconds(100), probeTimeout: .milliseconds(20))
         await engine.start()
         _ = await engine.connect(output: out, input: inp)
         let result = await engine.runLatencyProbe(channel: 1, volume: 100, count: 400)

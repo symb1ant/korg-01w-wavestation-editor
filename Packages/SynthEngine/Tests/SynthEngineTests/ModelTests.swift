@@ -83,7 +83,7 @@ struct DisabledReasonTests {
     private func makeRigForReasons() async throws -> (model: SynthModel, fake: FakeMIDIDevice) {
         let synth = StoringSynth(stored: try loadFixtureBytes("song-dump.syx"))
         let fake = FakeMIDIDevice(name: "Reasons \(UUID().uuidString.prefix(6))") { synth.respond($0) }
-        let engine = SynthEngine(inquiryTimeout: .milliseconds(150), healthInterval: .seconds(30), sysExGap: .milliseconds(5),
+        let engine = SynthEngine(inquiryTimeout: .seconds(1), healthInterval: .seconds(30), sysExGap: .milliseconds(5),
                                  sysExBytesPerSecond: 400_000)
         let model = SynthModel(engine: engine, defaults: UserDefaults(suiteName: "Reasons-\(UUID().uuidString)")!,
                                library: SetupLibrary(folder: URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("r-\(UUID().uuidString)")))

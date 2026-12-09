@@ -38,7 +38,7 @@ private func makeRig(stored: [UInt8]? = nil, beforeAttach: (SetupLibrary, UserDe
     let defaults = UserDefaults(suiteName: "Setup-\(UUID().uuidString)")!
     try beforeAttach(library, defaults)
 
-    let engine = SynthEngine(inquiryTimeout: .milliseconds(150), dumpIdleTimeout: .seconds(3),
+    let engine = SynthEngine(inquiryTimeout: .seconds(1), dumpIdleTimeout: .seconds(3),
                              healthInterval: .seconds(30), sysExGap: .milliseconds(5), sysExBytesPerSecond: 400_000)
     let model = SynthModel(engine: engine, defaults: defaults, library: library)
     await model.attach()

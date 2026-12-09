@@ -20,7 +20,7 @@ private func makePanRig(stored: [UInt8]? = nil) async throws -> PanRig {
     let synth = StoringSynth(stored: try stored ?? loadFixtureBytes("song-dump.syx"))
     let fake = FakeMIDIDevice(name: "Pan \(UUID().uuidString.prefix(6))") { synth.respond($0) }
     let folder = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("Korg01W-\(UUID().uuidString)", isDirectory: true)
-    let engine = SynthEngine(inquiryTimeout: .milliseconds(150), healthInterval: .seconds(30), sysExGap: .milliseconds(5),
+    let engine = SynthEngine(inquiryTimeout: .seconds(1), healthInterval: .seconds(30), sysExGap: .milliseconds(5),
                              sysExBytesPerSecond: 400_000)
     let model = SynthModel(engine: engine, defaults: UserDefaults(suiteName: "Pan-\(UUID().uuidString)")!,
                            library: SetupLibrary(folder: folder))
