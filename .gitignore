@@ -1,0 +1,27 @@
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+*.xcodeproj
+*.xcscmblueprint
+.idea/
+__pycache__/
+docs/WS_SRReferenceGuide_E.pdf
+docs/01W-FD-Owners-Manual.pdf
+docs/01WFD_VoiceName.pdf
+docs/01W-FD-Owners-Manual.ocr.txt
+docs/01WFD_VoiceName.ocr.txt
+
+# Private material: never part of the public tree
+.claude/
+CLAUDE.local.md
+.private
+docs/*.pdf
+docs/*.ocr.txt
+Fixtures/wavestation/exp/
+*.zip
+*.dmg
+.env

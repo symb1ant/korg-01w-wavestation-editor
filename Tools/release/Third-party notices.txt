@@ -1,0 +1,21 @@
+01/W FD & Wavestation SR Editor - Third-party notices
+
+This app bundles the following fonts, each licensed under the SIL Open Font
+License, Version 1.1. The full licence texts are in the "Font licences" folder
+of this download, inside the app at 01W FD and Wavestation SR Editor.app/Contents/Resources/,
+and at https://openfontlicense.org
+
+Barlow Condensed
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+IBM Plex Mono
+Copyright 2017 IBM Corp., with Reserved Font Name "Plex"
+
+Synth sound names
+The app includes, as text, the names of the Korg 01/W FD's and Wavestation SR's
+factory programs, combinations, multisounds, drum sounds and Wavestation SR
+sounds, so that it can show them. The sounds and their names belong to Korg
+Inc. Korg, 01/W and Wavestation are trademarks of Korg Inc.
+
+The 01/W multisound names were compiled from Cliff Canyon's 01/W pages
+(https://www.indra.com/~cliffcan/01multis.htm).

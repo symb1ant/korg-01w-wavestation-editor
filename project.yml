@@ -1,0 +1,61 @@
+name: Korg01WEditor
+options:
+  # Reverse-DNS prefix for the bundle identifiers below.
+  bundleIdPrefix: com.symbiantmusic
+  deploymentTarget:
+    macOS: "14.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+packages:
+  SynthEngine:
+    path: Packages/SynthEngine
+  Korg01WProtocol:
+    path: Packages/Korg01WProtocol
+targets:
+  Korg01WEditor:
+    type: application
+    platform: macOS
+    sources: [App]
+    dependencies:
+      - package: SynthEngine
+      # Value types and names only (effect names, pan labels); the app never sends through it.
+      - package: Korg01WProtocol
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.symbiantmusic.Korg01WEditor
+        # The app's name in the Finder, Dock and menu bar. A slash can't be in a file name, so the
+        # bundle is "01W FD and Wavestation SR Editor" and the display name carries the slash and the
+        # ampersand. The module keeps its old name so `@testable import Korg01WEditor` still works.
+        PRODUCT_NAME: "01W FD and Wavestation SR Editor"
+        PRODUCT_MODULE_NAME: Korg01WEditor
+        INFOPLIST_KEY_CFBundleDisplayName: "01/W FD & Wavestation SR Editor"
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.music
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: "2.1"
+        INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 symb1ant. Licensed under the GNU GPL v3 or later; provided as is with no warranty."
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_PREVIEWS: YES
+  AppTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [AppTests]
+    dependencies:
+      - target: Korg01WEditor
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.symbiantmusic.Korg01WEditor.tests
+        GENERATE_INFOPLIST_FILE: YES
+        # The tests run inside the app, whose file name is its product name.
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/01W FD and Wavestation SR Editor.app/Contents/MacOS/01W FD and Wavestation SR Editor"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  Korg01WEditor:
+    build:
+      targets:
+        Korg01WEditor: all
+    test:
+      targets: [AppTests]
