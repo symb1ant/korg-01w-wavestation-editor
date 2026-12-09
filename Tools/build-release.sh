@@ -5,7 +5,7 @@
 #   Tools/build-release.sh                 ad-hoc signed: runs on this Mac only
 #   Tools/build-release.sh --sign          signed with your Developer ID certificate
 #   Tools/build-release.sh --notarise      signed, notarised by Apple and stapled: runs on any Mac
-#   Tools/build-release.sh --publish       --notarise, then tags v<MARKETING_VERSION>, pushes the tag and
+#   Tools/build-release.sh --publish       runs Tools/check.sh (every test), --notarise, then tags v<MARKETING_VERSION>, pushes the tag and
 #                                          creates the GitHub release with the zip (needs gh, signed in)
 #   Add --zip to any of them to also make build/dist/Korg-01W-Wavestation-Editor-macOS.zip, with a short
 #   "how to open it" note, ready to copy to another Mac. (--notarise always makes the zip.) The asset name
@@ -81,7 +81,8 @@ if $publish; then
         echo "Tag $tag already exists. Raise MARKETING_VERSION in project.yml first." >&2
         exit 1
     fi
-    echo "Will publish $tag to $repo."
+    echo "Will publish $tag to $repo. Running every test first…"
+    Tools/check.sh || { echo "Not publishing: a test failed." >&2; exit 1; }
 fi
 
 xcodegen generate >/dev/null

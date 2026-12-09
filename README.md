@@ -82,6 +82,8 @@ xcodegen generate
 xcodebuild -scheme Korg01WEditor -destination 'platform=macOS' test
 ```
 
+`Tools/check.sh` runs all of these in one go, unsigned, and prints a line per step (full logs in `build/check/`). There is no CI: run it before you push.
+
 **Shortcuts.** Each synth has its own menu (**01/W FD**, **Wavestation SR**), greyed unless its tab is showing. In both: ⌘R Refresh, ⌘↩ Send Setup, ⌘S Save Changes, ⌘⇧S Save as New. 01/W only: ⌘N New Setup (resets everything to defaults for a fresh song; nothing is sent until Send Setup), ⌘1 Mixer, ⌘2 Effects. ⌥⌘1 and ⌥⌘2 switch between the synths. Double-click the pan slider to centre it, a volume fader to return it to 127, or an effect slider to return it to 0. Hover over any control for a short description. **Program names.** The first time you connect, the app offers to read the synth's 200 program names (about 13 seconds, nothing else is sent meanwhile; a progress bar shows the bytes arriving and Stop Waiting gives up), or to import them from a program dump `.syx` you already have (Import File…, or Setup → Import Program Names…). They are kept for next time and shown under each program number and in its menu; 01/W FD → Read Program Names refreshes them after you edit programs on the synth.
 
 **Developer tools.** The MIDI Monitor (it shows every message the app sends and receives in plain English; click a line for its raw bytes) and a Developer menu (test sends, sweeps, saving captures) are hidden. Switch them on with `defaults write com.symbiantmusic.Korg01WEditor developerMenu -bool YES` and relaunch (`NO` hides them again).
@@ -113,7 +115,7 @@ That default build is signed ad hoc, which is fine on the Mac that built it. To 
 1. Create a "Developer ID Application" certificate (Xcode, Settings, Accounts, Manage Certificates). `security find-identity -v -p codesigning` should list it.
 2. Make an app-specific password at appleid.apple.com, then store it once in your keychain: `xcrun notarytool store-credentials korg01w --apple-id <your Apple ID> --team-id <your team ID>`.
 3. `Tools/build-release.sh --notarise --install` signs with the hardened runtime, submits the app to Apple, waits for the result, staples it, checks Gatekeeper, and leaves a shareable zip in `build/dist/`. `--sign` does only the signing.
-4. `Tools/build-release.sh --publish` does all of step 3, then tags `v<MARKETING_VERSION>`, pushes the tag and creates the GitHub release with the zip (it needs `gh`, signed in, a clean and pushed `main`, and a version not yet tagged). The release notes come from `RELEASE_NOTES.md` if it exists, or a short default. The zip's name has no version in it, so the download link above always gets the newest release.
+4. `Tools/build-release.sh --publish` first runs `Tools/check.sh` (every package test and the app tests; there is no CI, so this is the check) and stops if any fails. Then it does all of step 3, tags `v<MARKETING_VERSION>`, pushes the tag and creates the GitHub release with the zip (it needs `gh`, signed in, a clean and pushed `main`, and a version not yet tagged). The release notes come from `RELEASE_NOTES.md` if it exists, or a short default. The zip's name has no version in it, so the download link above always gets the newest release.
 
 The script finds your certificate itself (set `SIGN_IDENTITY` to choose another) and uses a keychain profile named `korg01w` by default (set `NOTARY_PROFILE` to use your own). No account details are stored in this repository.
 
